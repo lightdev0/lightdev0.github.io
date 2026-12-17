@@ -26,52 +26,52 @@
 			<h1>EA app on Windows 7</h1>
 			Continuing to use EA app after EA's discontinuation and breakage
 			</center>
-
-			<h4 style="color: red">This guide is currently outdated due to EA updating CEF to a newer version.</h4>
-
-			<h4>Step 1: Installing EA app</h4>
-			By default, setup does not work as attempting to install normally will always error out with INST-21-25006.<br><br>
+			<h4>Step 1: Manually installing EA app</h4>
+			By default, setup does not work as attempting to install normally will always error out with INST-21-25006. This can be bypassed by copying the entire "Electronic Arts" install folder from your Windows 10/11 PC and then paste it to the "Program Files" directory.<br>
 			
-			This can be fixed copying the entire "Electronic Arts" install folder on your Windows 10/11 PC and then paste it to the "Program Files" directory.<br>
-			<h4 style="color: red">If your EA app was updated and has both the version and mklink folder, delete the EA Desktop mklink, move the "EA Desktop" inside "13.XXXXX.XXXX-XXXXXXXXXX" folder to prior root and delete that version folder. It should look like this:</h4>
+			<h4 style="color: red">Due to the way how EA forces app updates that cannot be bypassed, you may need to do this setup everytime if there is a new update.</h4>
+			
+			<h4 style="color: red">If your EA app was updated and has both the version and EA Desktop mklink folder, delete the mklink, move the "EA Desktop" inside "13.X" folder to prior root and delete the version folder. It should look like this:</h4>
 			<img src="guide1.png" alt="Explorer directory"><br>
 			
-			<h4>Step 2: Acquiring DLLs files and applying registry files</h4>
-			By default, the EA app needs three missing DLLs and as well as two registry dependencies for EABackgroundService and WOW6432Node.<br><br>
-			<a href="https://lightdev0.github.io/guides/ea-appwin7/EAappneededfiles.zip">Download this zip file</a> and extract the DLLs to system32 folder and merge the registry files.<br>
+			<h4>Step 2: Applying registry files</h4>
+			By default, the EA app needstwo registry dependencies for EABackgroundService and WOW6432Node that are necessary to allow the app to work and to ensure that the app is already installed when running games through Steam.<br><br>
+			<a href="https://lightdev0.github.io/guides/ea-appwin7/EAappneededfiles.zip">Download this zip file</a> and then merge the registry files.<br>
 			
 			<h4>Step 3: Getting EA app to work</h4>
-			<h4>Method 1: Replacing system files (Windows 7 only)</h4>
-			This is a quick and dirty method that is suitable only for those who don't want to patch out the calls everytime and is running the final update (2026-01) released for Windows 7. This method also allows automatic updates to work properly, although you need to extract three DLLs found in the extracted folder everytime if there is a new update. Special thanks to EAZY BLACK for providing the files.<br><br>
-			From the same zip folder you extracted, go to Method 1 folder, and extract two files (kernel32.dll and k32_ex.dll) to the System32 folder.<br>
+			<a href="https://filester.me/d/PeONA4b">Download vxiiduu's VxKex</a> and then enable both VxKex and "Disable VxKex for child processes" on the following executables:<br><br>
 			
-			<h4>Method 2: Manual patching</h4>
-			This method is suitable for those who are not conformable with replacing system files or is running Windows 8.0. Do note that you will need to manually update the app by redoing Step 1 and repatching out the function calls on the executables.<br><br>
-
-			The following executables needs to be patched:<br>
 			<code>EALauncher.exe</code><br>
 			<code>EALaunchHelper.exe</code><br>
 			<code>EADesktop.exe</code><br>
 			<code>EACefSubProcess.exe</code><br>
 			<code>EALocalHostSvc.exe</code><br>
 			<code>EABackgroundService.exe</code><br><br>
-			EA games through Steam executables:<br>
+			
+			If you play EA games through Steam, enable these as well:<br><br>
+
 			<code>EASteamProxy.exe</code><br>
 			<code>EASteamLauncher.exe</code><br>
 			<code>EASteamAuthHelper.exe</code><br>
 			<code>Link2EA.exe</code><br><br>
 
-			For this step, open the executable file in CFF Explorer, navigate to the Import Directory -> KERNEL32.dll in the screenshot below and then change both SetProcessMitigationPolicy and GetProcessMitigationPolicy to a different function.<br>
-			(Ex. SetProcessMitigationPolicy and GetProcessMitigationPolicy -> GetProcAddress)<br><br>
-			<img src="cffexplorer.png" alt="CFF Explorer"><br><br>
-
-			After doing either of these methods, restart your computer in order for background services to work.
+			After doing enabling Vxkex on the listed processes, restart your computer in order for background services to work.
 			
-			<h4>Enjoy!</h4>
+			
+			<h4>Step 4 (optional, but recommended): Fixing EA games crashing while launching through Steam</h4>
+			Due to the way how VxKex injects to <code>EASteamLauncher.exe</code>, it crashes with access violation error (0xc0000005) by default.<br>
+			<img src="guide2.png" alt="EASteamLauncher.exe crash"><br>
+			For this step, open <code>EASteamLauncher.exe</code> in the Registry Editor through VxKex properties, and then add <code>ntdll:</code> to <code>KEX_DllRewriteEntries</code>.<br>
+			<img src="guide3.png" alt="EASteamLauncher.exe crash"><br>
+			<h2>And that's it! Enjoy!</h2>
 			
 			<h4>Troubleshooting:</h4>
-			1. If your EA app was manually updated by running <code>EAUpdater.exe</code>, you will need to completely uninstall the app as doing so will permanently brick the app with DiscardVirtualMemory missing function error.<br>
-			2. If your games started crashing on startup, delete this registry key: <code>HKEY_LOCAL_MACHINE\SOFTWARE\Electronic Arts\EA Desktop</code><br><br>
-			<img src="bf4win7.png" alt="Battlefield 4 with patched EA app on Windows 7">
+			1. If you previously followed this guide with a kernel32.dll mod prior to December 2026 update, you do not need to revert the system files back. You can just enable VxKex on both <code>EADesktop.exe</code> and <code>EACefSubProcess.exe</code> and the rest of the app will work just fine.<br>
+			2. If your games started crashing on startup after updating, delete this registry key: <code>HKEY_LOCAL_MACHINE\SOFTWARE\Electronic Arts\EA Desktop</code> and then rerun the game again.<br>
+			3. If the activation dialogs appears when starting the game for the first time, enter your EA account info as normal. On some older games like Battlefield 3 where activation could fail, you may need to delete the license files inside "%ProgramData%\Electronic Arts\EA Services" or replace <code>awc.dll</code> with the <a href="https://steamcommunity.com/app/1238820/discussions/0/7134317381876827733">patched file</a> if the former fails.<br>
+			4. If you are getting kicked by Punkbuster when playing official multiplayer servers, <a href="https://evenbalance.com/downloads.php">update Punkbuster through their website</a> and allow access to your firewall if necessary.<br><br>
+			<img src="bf3win7.png" width="1280" height="720"/>
+			<img src="bf4win7.png" width="1280" height="720"/>
+			<img src="bfhwin7.png" width="1280" height="720"/>
     </body>
 </html>
